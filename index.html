@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公众号竞品文章追踪器 - 不知道竞品写了什么爆款？</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-orange-50 to-red-50 min-h-screen">
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <span class="text-sm text-gray-500">内容创作矩阵</span>
+            <h1 class="text-xl font-bold text-gray-800">公众号竞品文章追踪器</h1>
+            <button onclick="exportData()" class="text-orange-500 hover:text-orange-700"><i class="fa fa-download mr-1"></i>导出</button>
+        </div>
+    </nav>
+
+    <section class="bg-gradient-to-r from-orange-500 to-red-500 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h2 class="text-2xl font-bold mb-2">不知道竞品写了什么爆款？</h2>
+            <p class="opacity-90">追踪竞品账号，分析爆款文章，发现选题机会</p>
+        </div>
+    </section>
+
+    <section class="py-6">
+        <div class="max-w-7xl mx-auto px-4">
+            <!-- 统计 -->
+            <div class="grid md:grid-cols-5 gap-4 mb-6">
+                <div class="bg-white rounded-lg shadow p-4 text-center">
+                    <div class="text-2xl font-bold text-orange-500" id="totalCompetitors">0</div>
+                    <div class="text-sm text-gray-500">竞品账号</div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-4 text-center">
+                    <div class="text-2xl font-bold text-red-500" id="totalArticles">0</div>
+                    <div class="text-sm text-gray-500">追踪文章</div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-4 text-center">
+                    <div class="text-2xl font-bold text-pink-500" id="hotArticles">0</div>
+                    <div class="text-sm text-gray-500">爆款文章</div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-4 text-center">
+                    <div class="text-2xl font-bold text-purple-500" id="totalViews">0</div>
+                    <div class="text-sm text-gray-500">总阅读</div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-4 text-center">
+                    <div class="text-2xl font-bold text-blue-500" id="avgViews">0</div>
+                    <div class="text-sm text-gray-500">平均阅读</div>
+                </div>
+            </div>
+
+            <!-- 竞品账号管理 -->
+            <div class="bg-white rounded-lg shadow p-4 mb-6">
+                <h3 class="font-bold text-gray-700 mb-3"><i class="fa fa-users text-orange-500 mr-2"></i>竞品账号列表</h3>
+                <div id="competitorsContainer" class="grid md:grid-cols-3 gap-4">
+                    <!-- Competitors will be rendered here -->
+                </div>
+                <div class="mt-4 flex gap-2">
+                    <input type="text" id="newCompetitor" placeholder="账号名称" class="flex-1 px-3 py-2 rounded border">
+                    <input type="text" id="newCompetitorUrl" placeholder="账号链接（可选）" class="flex-1 px-3 py-2 rounded border">
+                    <button onclick="addCompetitor()" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600"><i class="fa fa-plus mr-1"></i>添加</button>
+                </div>
+            </div>
+
+            <!-- 爆款文章列表 -->
+            <div class="bg-white rounded-lg shadow p-4 mb-6">
+                <h3 class="font-bold text-gray-700 mb-3"><i class="fa fa-fire text-red-500 mr-2"></i>爆款文章追踪</h3>
+                <div class="flex gap-4 mb-4">
+                    <input type="text" id="searchArticle" placeholder="搜索文章..." class="flex-1 px-4 py-2 rounded-lg border" onkeyup="renderArticles()">
+                    <select id="competitorFilter" class="px-4 py-2 rounded-lg border" onchange="renderArticles()">
+                        <option value="all">全部账号</option>
+                    </select>
+                    <select id="hotFilter" class="px-4 py-2 rounded-lg border" onchange="renderArticles()">
+                        <option value="all">全部文章</option>
+                        <option value="hot">爆款（阅读>3000）</option>
+                    </select>
+                </div>
+                <div id="articlesContainer" class="space-y-2 max-h-[400px] overflow-y-auto">
+                    <!-- Articles will be rendered here -->
+                </div>
+            </div>
+
+            <!-- 添加文章 -->
+            <div class="bg-white rounded-lg shadow p-4 mb-6">
+                <h3 class="font-bold text-gray-700 mb-3"><i class="fa fa-plus-circle text-orange-500 mr-2"></i>添加竞品文章</h3>
+                <div class="grid md:grid-cols-4 gap-4">
+                    <select id="articleCompetitor" class="px-3 py-2 rounded border">
+                        <!-- Competitors will be populated here -->
+                    </select>
+                    <input type="text" id="articleTitle" placeholder="文章标题" class="px-3 py-2 rounded border">
+                    <input type="number" id="articleViews" placeholder="阅读量" class="px-3 py-2 rounded border">
+                    <input type="date" id="articleDate" class="px-3 py-2 rounded border">
+                </div>
+                <div class="grid md:grid-cols-3 gap-4 mt-2">
+                    <input type="number" id="articleLikes" placeholder="点赞数" class="px-3 py-2 rounded border">
+                    <input type="text" id="articleTopic" placeholder="选题关键词" class="px-3 py-2 rounded border">
+                    <button onclick="addArticle()" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600"><i class="fa fa-plus mr-1"></i>添加</button>
+                </div>
+            </div>
+
+            <!-- 热门选题分析 -->
+            <div class="bg-white rounded-lg shadow p-4">
+                <h3 class="font-bold text-gray-700 mb-3"><i class="fa fa-lightbulb-o text-yellow-500 mr-2"></i>热门选题发现</h3>
+                <div id="topicAnalysis" class="grid md:grid-cols-4 gap-4">
+                    <!-- Hot topics will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-white border-t py-4 text-center text-gray-500 text-sm mt-8">
+        <p>公众号竞品文章追踪器 | 内容创作矩阵</p>
+    </footer>
+
+    <script>
+        const defaultCompetitors = [
+            {id: 1, name: "账号A", url: ""},
+            {id: 2, name: "账号B", url: ""},
+            {id: 3, name: "账号C", url: ""}
+        ];
+
+        const defaultArticles = [
+            {id: 1, competitorId: 1, title: "为什么越来越多的人选择躺平", views: 8500, likes: 320, date: "2026-05-28", topic: "躺平"},
+            {id: 2, competitorId: 2, title: "30岁还没结婚怎么办", views: 6200, likes: 280, date: "2026-05-26", topic: "婚恋"},
+            {id: 3, competitorId: 1, title: "副业收入超过主业后我辞职了", views: 5800, likes: 250, date: "2026-05-24", topic: "副业"},
+            {id: 4, competitorId: 3, title: "AI时代普通人需要学什么", views: 4200, likes: 180, date: "2026-05-22", topic: "AI"},
+            {id: 5, competitorId: 2, title: "上班族如何保持健康", views: 3800, likes: 150, date: "2026-05-20", topic: "健康"},
+            {id: 6, competitorId: 1, title: "如何建立个人知识体系", views: 2800, likes: 120, date: "2026-05-18", topic: "知识管理"},
+        ];
+
+        let competitors = JSON.parse(localStorage.getItem('competitors') || 'null') || defaultCompetitors;
+        let articles = JSON.parse(localStorage.getItem('competitorArticles') || 'null') || defaultArticles;
+
+        function renderAll() {
+            renderCompetitors();
+            renderArticles();
+            renderStats();
+            renderTopics();
+            updateCompetitorSelects();
+        }
+
+        function renderCompetitors() {
+            const container = document.getElementById('competitorsContainer');
+            container.innerHTML = competitors.map(c => `
+                <div class="bg-orange-50 rounded p-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-orange-700">${c.name}</span>
+                        <button onclick="deleteCompetitor(${c.id})" class="text-xs text-gray-400 hover:text-red-500"><i class="fa fa-trash"></i></button>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">
+                        文章数：${articles.filter(a => a.competitorId === c.id).length}
+                        总阅读：${articles.filter(a => a.competitorId === c.id).reduce((s, a) => s + a.views, 0)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderArticles() {
+            const search = document.getElementById('searchArticle').value.toLowerCase();
+            const competitorId = document.getElementById('competitorFilter').value;
+            const hot = document.getElementById('hotFilter').value;
+
+            const filtered = articles.filter(a => {
+                if (search && !a.title.toLowerCase().includes(search)) return false;
+                if (competitorId !== 'all' && a.competitorId !== parseInt(competitorId)) return false;
+                if (hot === 'hot' && a.views < 3000) return false;
+                return true;
+            });
+
+            const container = document.getElementById('articlesContainer');
+            container.innerHTML = filtered.map(a => `
+                <div class="flex items-center justify-between bg-gray-50 rounded p-2 ${a.views >= 5000 ? 'border-l-4 border-red-500' : ''}">
+                    <div>
+                        <span class="font-medium text-gray-700">${a.title}</span>
+                        <span class="text-xs text-gray-500 ml-2">${competitors.find(c => c.id === a.competitorId)?.name || '未知'}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-sm text-orange-500">${a.views}阅读</span>
+                        <span class="text-xs text-gray-500">${a.date}</span>
+                        <button onclick="deleteArticle(${a.id})" class="text-gray-400 hover:text-red-500 ml-2"><i class="fa fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderStats() {
+            document.getElementById('totalCompetitors').textContent = competitors.length;
+            document.getElementById('totalArticles').textContent = articles.length;
+            document.getElementById('hotArticles').textContent = articles.filter(a => a.views >= 3000).length;
+            document.getElementById('totalViews').textContent = articles.reduce((s, a) => s + a.views, 0);
+            document.getElementById('avgViews').textContent = Math.round(articles.reduce((s, a) => s + a.views, 0) / articles.length);
+        }
+
+        function renderTopics() {
+            const topicCounts = {};
+            articles.forEach(a => {
+                if (a.topic) {
+                    topicCounts[a.topic] = (topicCounts[a.topic] || {count: 0, views: 0});
+                    topicCounts[a.topic].count++;
+                    topicCounts[a.topic].views += a.views;
+                }
+            });
+
+            const sortedTopics = Object.entries(topicCounts).sort((a, b) => b[1].views - a[1].views).slice(0, 8);
+
+            const container = document.getElementById('topicAnalysis');
+            container.innerHTML = sortedTopics.map(([topic, data]) => `
+                <div class="bg-yellow-50 rounded p-3">
+                    <div class="font-bold text-yellow-700">#${topic}</div>
+                    <div class="text-xs text-gray-500">文章：${data.count}篇</div>
+                    <div class="text-xs text-gray-500">总阅读：${data.views}</div>
+                    <button onclick="copyTopic('${topic}')" class="text-xs text-blue-500 mt-1"><i class="fa fa-copy mr-1"></i>复制选题</button>
+                </div>
+            `).join('');
+        }
+
+        function updateCompetitorSelects() {
+            const filterSelect = document.getElementById('competitorFilter');
+            const articleSelect = document.getElementById('articleCompetitor');
+
+            filterSelect.innerHTML = '<option value="all">全部账号</option>' + competitors.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            articleSelect.innerHTML = competitors.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        }
+
+        function addCompetitor() {
+            const name = document.getElementById('newCompetitor').value.trim();
+            if (!name) return alert('请输入账号名称');
+            competitors.push({id: Date.now(), name, url: document.getElementById('newCompetitorUrl').value});
+            save(); renderAll();
+            document.getElementById('newCompetitor').value = '';
+            document.getElementById('newCompetitorUrl').value = '';
+        }
+
+        function addArticle() {
+            const title = document.getElementById('articleTitle').value.trim();
+            if (!title) return alert('请输入文章标题');
+            articles.push({
+                id: Date.now(),
+                competitorId: parseInt(document.getElementById('articleCompetitor').value),
+                title,
+                views: parseInt(document.getElementById('articleViews').value) || 0,
+                likes: parseInt(document.getElementById('articleLikes').value) || 0,
+                date: document.getElementById('articleDate').value,
+                topic: document.getElementById('articleTopic').value
+            });
+            save(); renderAll();
+            document.getElementById('articleTitle').value = '';
+            document.getElementById('articleViews').value = '';
+            document.getElementById('articleLikes').value = '';
+            document.getElementById('articleTopic').value = '';
+        }
+
+        function deleteCompetitor(id) {
+            competitors = competitors.filter(c => c.id !== id);
+            articles = articles.filter(a => a.competitorId !== id);
+            save(); renderAll();
+        }
+
+        function deleteArticle(id) {
+            articles = articles.filter(a => a.id !== id);
+            save(); renderAll();
+        }
+
+        function copyTopic(topic) {
+            navigator.clipboard.writeText(topic).then(() => alert(`已复制选题：${topic}`));
+        }
+
+        function save() {
+            localStorage.setItem('competitors', JSON.stringify(competitors));
+            localStorage.setItem('competitorArticles', JSON.stringify(articles));
+        }
+
+        function exportData() {
+            const data = articles.map(a => `${a.title}\t${competitors.find(c => c.id === a.competitorId)?.name}\t${a.views}\t${a.date}\t${a.topic}`).join('\n');
+            const blob = new Blob([data], {type: 'text/plain'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = '竞品文章.txt';
+            a.click();
+        }
+
+        document.getElementById('articleDate').value = new Date().toISOString().split('T')[0];
+        renderAll();
+    </script>
+</body>
+</html>
